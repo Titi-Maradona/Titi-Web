@@ -75,7 +75,7 @@ const TornServiceCard: React.FC<TornServiceCardProps> = ({
         className="group relative w-full h-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c92228] will-change-transform"
       >
         <div
-          className={`${service.cardVariant} paper-card-surface h-full min-h-[380px] sm:min-h-[420px] px-7 sm:px-8 py-9 sm:py-10 flex flex-col justify-between relative overflow-hidden`}
+          className={`${service.cardVariant} paper-card-surface h-full min-h-[290px] sm:min-h-[320px] px-7 sm:px-8 py-8 sm:py-9 flex flex-col justify-between relative overflow-hidden`}
         >
           {/* Subtle aged paper edge shading */}
           <div
@@ -83,26 +83,26 @@ const TornServiceCard: React.FC<TornServiceCardProps> = ({
             className="pointer-events-none absolute inset-0 border border-black/[0.06] bg-gradient-to-br from-white/35 via-transparent to-black/[0.05]"
           />
 
-          <div className="relative z-10 space-y-4">
+          <div className="relative z-10 space-y-3.5">
             <div className="flex items-baseline justify-between">
               <span
                 style={{ fontFamily: 'var(--font-brush)' }}
-                className="text-5xl sm:text-[56px] font-bold leading-none text-[#c92228] transition-all duration-200 group-hover:scale-110 group-hover:text-[#a51b20] inline-block origin-left"
+                className="text-5xl sm:text-[54px] font-bold leading-none text-[#c92228] transition-all duration-200 group-hover:scale-110 group-hover:text-[#a51b20] inline-block origin-left"
               >
                 {service.number}
               </span>
             </div>
 
-            <h3 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#141414] leading-snug">
+            <h3 className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#141414] leading-snug">
               {service.title}
             </h3>
 
-            <p className="text-[23px] leading-[1.45] text-[#2a2723]">
+            <p className="text-[19px] sm:text-[23px] leading-[1.48] text-[#2a2723]">
               {service.description}
             </p>
           </div>
 
-          <div className="relative z-10 pt-6 mt-6 border-t border-black/10 flex items-center justify-between text-xs font-semibold text-[#141414]/75 group-hover:text-[#c92228] transition-colors">
+          <div className="relative z-10 pt-5 mt-6 border-t border-black/10 flex items-center justify-between text-xs font-semibold text-[#141414]/75 group-hover:text-[#c92228] transition-colors">
             <span>Ver aplicado en proyecto</span>
             <ArrowRight
               aria-hidden="true"
@@ -124,7 +124,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   return (
     <section
       id="servicios"
-      className="relative paper-grain py-20 sm:py-28 lg:py-32 overflow-hidden border-t border-black/[0.06]"
+      className="relative paper-grain py-16 sm:py-22 lg:py-24 overflow-hidden border-t border-black/[0.06]"
     >
       {/* Subtle torn-edge top paper strip */}
       <div
@@ -161,9 +161,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </svg>
       </div>
 
-      <div className="relative z-10 max-w-[1160px] mx-auto px-6 sm:px-10">
+      <div className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10">
         {/* Header Row: Angled Brush Title + Torn Black Note */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-14 lg:mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10 lg:mb-12">
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -207,9 +207,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 flex lg:justify-end"
           >
-            <div className="relative max-w-[460px] drop-shadow-[0_14px_24px_rgba(0,0,0,0.22)]">
-              <div className="torn-dark-note bg-[#161616] text-neutral-100 px-8 py-7 sm:px-10 sm:py-8">
-                <p className="text-[23px] italic leading-[1.42] tracking-[0.01em] text-neutral-100">
+            <div className="relative max-w-[480px] drop-shadow-[0_14px_24px_rgba(0,0,0,0.22)]">
+              <div className="torn-dark-note bg-[#161616] text-neutral-100 px-8 py-6 sm:px-10 sm:py-7">
+                <p className="text-[19px] sm:text-[23px] italic leading-[1.48] tracking-[0.01em] text-neutral-100">
                   {PORTFOLIO_COPY.services.note}
                 </p>
               </div>
@@ -218,7 +218,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </div>
 
         {/* 3 Torn Paper Service Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {PORTFOLIO_COPY.services.items.map((service, idx) => (
             <TornServiceCard
               key={service.id}
@@ -231,7 +231,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </div>
 
         {/* Bottom CTA */}
-        <div className="mt-12 sm:mt-14 flex items-center justify-between flex-wrap gap-4">
+        <div className="mt-10 sm:mt-12 flex items-center justify-between flex-wrap gap-4">
           <button
             type="button"
             onClick={onViewProjects}
@@ -244,7 +244,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             />
           </button>
 
-          <p className="text-[23px] leading-[1.4] text-[#4a4742]">
+          <p className="text-sm sm:text-[15px] leading-relaxed text-[#4a4742]">
             Haz clic en cualquier especialidad para explorar su aplicación real.
           </p>
         </div>

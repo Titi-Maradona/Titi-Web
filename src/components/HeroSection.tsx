@@ -83,7 +83,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreServices }) =
     <section
       id="home"
       ref={sectionRef}
-      className="relative min-h-[92vh] lg:min-h-screen paper-grain overflow-hidden pt-24 pb-16 lg:pt-28 lg:pb-24 flex items-center"
+      className="relative min-h-[680px] lg:min-h-[84vh] paper-grain overflow-hidden pt-24 pb-16 lg:pt-28 lg:pb-20 flex items-center"
     >
       {/* Left torn black-and-white halftone collage edge */}
       <div
@@ -166,16 +166,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreServices }) =
       </div>
 
       {/* Main Content Split */}
-      <div className="relative z-20 max-w-[1260px] mx-auto w-full px-8 sm:px-14 lg:px-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+      <div className="relative z-20 max-w-[1220px] mx-auto w-full pl-12 pr-5 sm:pl-16 sm:pr-10 lg:px-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* Left Column: Staggered Paper Ink Reveal */}
-          <div className="lg:col-span-6 space-y-6 lg:pr-4">
+          <div className="lg:col-span-6 space-y-5 lg:pr-4">
             {/* Scribbled TiTi Wordmark + Subtitle */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 22, rotate: -3 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ duration: 0.65, ease: revealEase }}
-              className="inline-block -rotate-6 origin-left pt-2"
+              className="inline-block -rotate-6 origin-left pt-4 sm:pt-2"
             >
               {/* Hand-scribbled crimson TiTi lettering matching the artboard */}
               <svg
@@ -252,10 +252,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreServices }) =
               transition={{ duration: 0.55, delay: 0.12, ease: revealEase }}
               className="space-y-3 pt-2"
             >
-              <h1 className="text-3xl sm:text-[36px] font-bold tracking-tight text-[#141414] leading-tight">
+              <h1 className="text-3xl sm:text-[38px] font-extrabold tracking-tight text-[#141414] leading-[1.15]">
                 {PORTFOLIO_COPY.hero.greeting}
               </h1>
-              <p className="text-[23px] leading-[1.48] text-[#2b2926] max-w-[600px]">
+              <p className="text-[19px] sm:text-[23px] leading-[1.52] text-[#2b2926] max-w-[580px]">
                 {PORTFOLIO_COPY.hero.bio}
               </p>
             </motion.div>

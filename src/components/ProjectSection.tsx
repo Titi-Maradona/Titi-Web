@@ -1,9 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ArrowUp, Check, Copy, Maximize2, X } from 'lucide-react';
-import { ColorSwatch, PORTFOLIO_COPY, ServiceId } from '../data/portfolioData';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowRight, ArrowUp, X } from 'lucide-react';
+import {
+  PORTFOLIO_COPY,
+  PROJECTS_DATA,
+  ProjectId,
+  ServiceId,
+} from '../data/portfolioData';
+import { UrbanBurguerShowcase } from './UrbanBurguerShowcase';
+import { CapitanCrunchShowcase } from './CapitanCrunchShowcase';
 
 interface ProjectSectionProps {
+  activeProjectId: ProjectId;
+  onSelectProject: (id: ProjectId) => void;
   activeServiceFilter: ServiceId | 'all';
   onChangeServiceFilter: (filter: ServiceId | 'all') => void;
   onGoContact: () => void;
@@ -17,17 +26,16 @@ interface LightboxMedia {
 }
 
 export const ProjectSection: React.FC<ProjectSectionProps> = ({
+  activeProjectId,
+  onSelectProject,
   activeServiceFilter,
   onChangeServiceFilter,
   onGoContact,
   onScrollTop,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [copiedHex, setCopiedHex] = useState<string | null>(null);
-  const [hoveredSwatch, setHoveredSwatch] = useState<string | null>(null);
-  const [sampleIndex, setSampleIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
   const [lightbox, setLightbox] = useState<LightboxMedia | null>(null);
-  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -37,38 +45,34 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const copyHex = async (swatch: ColorSwatch) => {
-    try {
-      await navigator.clipboard.writeText(swatch.hex);
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = swatch.hex;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-    }
-    setCopiedHex(swatch.hex);
-    window.setTimeout(() => setCopiedHex(null), 1800);
-  };
+  useEffect(() => {
+    if (!lightbox) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [lightbox]);
 
-  const samplePairs = [
-    { category: 'HAMBURGUESAS', item: 'CLÁSICA AMERICANA — $22.000' },
-    { category: 'ENTRADAS / SNACKS', item: 'ALITAS BBQ O PICANTES — $10.000' },
-    { category: 'BEBIDAS', item: 'GASEOSAS — $6.000' },
-    { category: 'POSTRES', item: 'BROWNIE CON HELADO — $10.000' },
-  ];
-
-  const activeSample = samplePairs[sampleIndex];
+  const activeProject =
+    PROJECTS_DATA.find((p) => p.id === activeProjectId) ?? PROJECTS_DATA[0];
 
   const selectedServiceObj = PORTFOLIO_COPY.services.items.find(
     (s) => s.id === activeServiceFilter
   );
 
+  const handleProjectSwitch = (id: ProjectId) => {
+    onChangeServiceFilter('all');
+    if (id === activeProjectId) return;
+    onSelectProject(id);
+  };
+
+  const transitionDuration = prefersReducedMotion ? 0 : 0.22;
+
   return (
-    <section id="proyectos" className="relative overflow-hidden">
-      {/* Top Light Paper Case Study Header transitioning into carbon black */}
-      <div className="paper-grain relative pt-12 sm:pt-16 pb-16 sm:pb-20">
+    <section id="proyectos" ref={sectionRef} className="relative overflow-hidden">
+      {/* Top Light Paper Case Study Header + Scalable Project Selector */}
+      <div className="paper-grain relative pt-12 sm:pt-16 pb-14 sm:pb-18">
         {/* Top-right crimson collage accent */}
         <div
           aria-hidden="true"
@@ -79,59 +83,167 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
           </svg>
         </div>
 
-        <div className="relative z-10 max-w-[1100px] mx-auto px-6 sm:px-10">
-          {/* Torn Paper Editorial Header Block */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center max-w-[700px] mx-auto space-y-3.5"
-          >
-            {/* "Proyectos" on crimson brush stroke */}
-            <div className="relative inline-block">
-              <svg
-                viewBox="0 0 320 76"
-                aria-hidden="true"
-                className="w-52 sm:w-60 h-auto -rotate-2 drop-shadow-[0_6px_12px_rgba(201,34,40,0.2)]"
-              >
-                <path
-                  d="M12,34 C72,12 225,8 308,22 C314,44 294,64 252,66 C168,70 72,72 16,58 C6,50 6,40 12,34 Z"
-                  fill="#d6393b"
-                />
-              </svg>
-              <span
-                style={{ fontFamily: 'var(--font-brush)' }}
-                className="absolute inset-0 flex items-center justify-center text-4xl sm:text-[44px] font-bold text-[#141414] -rotate-2"
-              >
-                {PORTFOLIO_COPY.project.kicker}
-              </span>
-            </div>
+        <div className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10 space-y-8 sm:space-y-10">
+          {/* "Proyectos" Crimson Brush Header + Scalable Project Selector */}
+          <div className="space-y-6">
+            <div className="text-center space-y-2.5">
+              <div className="relative inline-block">
+                <svg
+                  viewBox="0 0 320 76"
+                  aria-hidden="true"
+                  className="w-52 sm:w-60 h-auto -rotate-2 drop-shadow-[0_6px_12px_rgba(201,34,40,0.2)]"
+                >
+                  <path
+                    d="M12,34 C72,12 225,8 308,22 C314,44 294,64 252,66 C168,70 72,72 16,58 C6,50 6,40 12,34 Z"
+                    fill="#d6393b"
+                  />
+                </svg>
+                <span
+                  style={{ fontFamily: 'var(--font-brush)' }}
+                  className="absolute inset-0 flex items-center justify-center text-4xl sm:text-[44px] font-bold text-[#141414] -rotate-2"
+                >
+                  {PORTFOLIO_COPY.projectsSection.kicker}
+                </span>
+              </div>
 
-            <div className="space-y-0.5 pt-1">
-              <h2 className="text-3xl sm:text-[40px] font-extrabold tracking-tight text-[#141414] leading-[1.05] uppercase">
-                {PORTFOLIO_COPY.project.titleTop}
-              </h2>
-              <p
-                style={{ fontFamily: 'var(--font-brush)' }}
-                className="text-4xl sm:text-[46px] font-bold text-[#ff6633] leading-[0.95]"
-              >
-                {PORTFOLIO_COPY.project.titleAccent}
+              <p className="text-[19px] sm:text-[23px] leading-[1.45] text-[#4a4742] max-w-[740px] mx-auto">
+                {PORTFOLIO_COPY.projectsSection.selectorHint}
               </p>
             </div>
 
+            {/* Scalable Interactive Project Selector */}
             <div
-              style={{ fontFamily: 'var(--font-brush)' }}
-              className="text-[23px] text-[#1c1b18] leading-snug pt-0.5 text-left max-w-[660px] mx-auto"
+              role="tablist"
+              aria-label="Selector de proyectos de portafolio"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4 sm:gap-5 max-w-[960px] mx-auto items-stretch"
             >
-              <p>{PORTFOLIO_COPY.project.discipline}</p>
-              <p className="text-[#4a4742]">{PORTFOLIO_COPY.project.type}</p>
-            </div>
+              {PROJECTS_DATA.map((proj) => {
+                const isActive = proj.id === activeProject.id;
+                const matchesService =
+                  activeServiceFilter === 'all' || proj.services.includes(activeServiceFilter);
 
-            <p className="text-[23px] leading-[1.48] text-[#272420] text-left max-w-[660px] mx-auto">
-              {PORTFOLIO_COPY.project.overview}
-            </p>
-          </motion.div>
+                return (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleProjectSwitch(proj.id)}
+                    className={`group relative h-full flex flex-col justify-between text-left rounded-2xl p-5 sm:p-6 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c92228] ${
+                      isActive
+                        ? 'bg-[#141414] text-white shadow-[0_18px_36px_rgba(20,20,20,0.24)] -translate-y-0.5'
+                        : matchesService
+                          ? 'paper-card-surface text-[#141414] border border-black/15 hover:border-[#c92228]/60 hover:-translate-y-0.5 shadow-[0_6px_16px_rgba(20,20,20,0.08)]'
+                          : 'bg-[#e3ded4]/70 text-[#4a4742] border border-black/10 opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            style={{ fontFamily: 'var(--font-brush)' }}
+                            className="text-3xl font-bold leading-none"
+                          >
+                            <span style={{ color: isActive ? proj.accentHex : '#c92228' }}>
+                              {proj.index}.
+                            </span>
+                          </span>
+                          <span className="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
+                            {proj.shortName}
+                          </span>
+                        </div>
+                        <p
+                          className={`text-xs sm:text-sm font-medium ${
+                            isActive ? 'text-neutral-300' : 'text-[#4a4742]'
+                          }`}
+                        >
+                          {proj.discipline}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`text-xs font-semibold px-2.5 py-1 rounded-md shrink-0 whitespace-nowrap ${
+                          isActive
+                            ? 'bg-white/10 text-white'
+                            : 'bg-black/[0.06] text-[#141414]/80 group-hover:bg-[#c92228] group-hover:text-white transition-colors'
+                        }`}
+                      >
+                        {isActive ? 'Activo' : 'Explorar'}
+                      </span>
+                    </div>
+
+                    <p
+                      className={`mt-2.5 text-sm leading-relaxed ${
+                        isActive ? 'text-neutral-300' : 'text-[#2b2926]'
+                      }`}
+                    >
+                      {proj.selectorSummary}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Active Project Editorial Intro */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeProject.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
+              transition={{ duration: transitionDuration, ease: [0.16, 1, 0.3, 1] }}
+              className="text-center max-w-[700px] mx-auto space-y-3.5 pt-2"
+            >
+              <div className="space-y-0.5">
+                <h2
+                  style={
+                    activeProject.id === 'capitan-crunch'
+                      ? { fontFamily: 'var(--font-cereal)' }
+                      : undefined
+                  }
+                  className={`tracking-tight text-[#141414] uppercase ${
+                    activeProject.id === 'capitan-crunch'
+                      ? 'text-4xl sm:text-[54px] leading-[0.98] tracking-wide'
+                      : 'text-3xl sm:text-[42px] font-extrabold leading-[1.05]'
+                  }`}
+                >
+                  {activeProject.titleTop}
+                </h2>
+                <p
+                  style={{
+                    fontFamily:
+                      activeProject.id === 'capitan-crunch'
+                        ? 'var(--font-cereal)'
+                        : 'var(--font-brush)',
+                    color:
+                      activeProject.id === 'capitan-crunch'
+                        ? '#0284c7'
+                        : activeProject.accentHex,
+                  }}
+                  className={`leading-[0.95] ${
+                    activeProject.id === 'capitan-crunch'
+                      ? 'text-4xl sm:text-[54px] tracking-wide'
+                      : 'text-4xl sm:text-[48px] font-bold'
+                  }`}
+                >
+                  {activeProject.titleAccent}
+                </p>
+              </div>
+
+              <div
+                style={{ fontFamily: 'var(--font-brush)' }}
+                className="text-[21px] sm:text-[23px] text-[#1c1b18] leading-snug pt-1 text-left max-w-[660px] mx-auto"
+              >
+                <p>{activeProject.discipline}</p>
+                <p className="text-[#4a4742]">{activeProject.type}</p>
+              </div>
+
+              <p className="text-[19px] sm:text-[23px] leading-[1.52] text-[#272420] text-left max-w-[660px] mx-auto">
+                {activeProject.overview}
+              </p>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Bottom torn-edge transition into carbon black editorial canvas */}
@@ -148,151 +260,8 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
         </div>
       </div>
 
-      {/* Dark Carbon Project Showcase — Part 1: Menu Boards */}
-      <div className="bg-gradient-to-b from-[#121212] via-[#151515] to-[#171717] text-neutral-100 pt-4 pb-10">
-        <div className="max-w-[1100px] mx-auto px-6 sm:px-10 space-y-8">
-          {/* Dark Torn Note Sub-header + Service Capability Cross-Filter */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-7 border-b border-white/10">
-            <div className="torn-dark-note bg-[#1c1c1c] border border-white/[0.07] px-6 py-4 inline-block shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
-              <p className="text-xs font-medium text-[#ff6633] tracking-wide">
-                {PORTFOLIO_COPY.project.subKicker}
-              </p>
-              <h3 className="text-2xl sm:text-[26px] font-bold tracking-tight text-white mt-0.5 leading-tight">
-                {PORTFOLIO_COPY.project.subTitle}
-              </h3>
-            </div>
-
-            {/* Capability Highlighter (linked with Service cards) */}
-            <div className="flex flex-col items-start lg:items-end gap-1.5">
-              <div
-                role="tablist"
-                aria-label="Filtrar enfoque del proyecto por especialidad"
-                className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#1d1d1d] border border-white/10"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeServiceFilter === 'all'}
-                  onClick={() => onChangeServiceFilter('all')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeServiceFilter === 'all'
-                      ? 'bg-[#ff6633] text-[#121212] font-semibold'
-                      : 'text-neutral-300 hover:text-white'
-                  }`}
-                >
-                  Todo el sistema
-                </button>
-                {PORTFOLIO_COPY.services.items.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeServiceFilter === item.id}
-                    onClick={() => onChangeServiceFilter(item.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      activeServiceFilter === item.id
-                        ? 'bg-[#ff6633] text-[#121212] font-semibold'
-                        : 'text-neutral-300 hover:text-white'
-                    }`}
-                  >
-                    {item.number} {item.title}
-                  </button>
-                ))}
-              </div>
-              {selectedServiceObj && (
-                <p className="text-xs text-[#ff8f66] leading-snug">
-                  Enfoque activo: {selectedServiceObj.relatedFocus}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Dual Menu Posters — Equal Height & Aligned Containers */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-            {[
-              {
-                key: 'board1',
-                src: '/assets/carver/menu_board_1.webp',
-                title: 'Cara Frontal — Hamburguesas & Entradas',
-                subtitle: 'Jerarquía tipográfica sobre pizarra con acentos #FF6633',
-                highlight:
-                  activeServiceFilter === 'all' ||
-                  activeServiceFilter === 'identidad' ||
-                  activeServiceFilter === 'publicitario',
-              },
-              {
-                key: 'board2',
-                src: '/assets/carver/menu_board_2.webp',
-                title: 'Cara Posterior — Acompañamientos, Bebidas & Postres',
-                subtitle: 'Composición fotográfica con precios tabulares de lectura rápida',
-                highlight:
-                  activeServiceFilter === 'all' ||
-                  activeServiceFilter === 'publicitario' ||
-                  activeServiceFilter === 'branding',
-              },
-            ].map((board, idx) => (
-              <motion.div
-                key={board.key}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.5,
-                  delay: idx * 0.1,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="h-full"
-              >
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLightbox({
-                      src: board.src,
-                      title: board.title,
-                      subtitle: board.subtitle,
-                    })
-                  }
-                  className={`group w-full h-full flex flex-col justify-between text-left rounded-3xl bg-[#242424] p-5 sm:p-6 border transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff6633] ${
-                    board.highlight
-                      ? 'border-white/15 hover:border-[#ff6633]/60 hover:-translate-y-1 shadow-[0_18px_36px_rgba(0,0,0,0.45)]'
-                      : 'border-white/5 opacity-60 hover:opacity-100'
-                  }`}
-                >
-                  <div className="relative w-full aspect-[4/5] overflow-hidden rounded-2xl bg-[#1e1e1e] flex items-center justify-center">
-                    {!imgErrors[board.key] ? (
-                      <img
-                        src={board.src}
-                        alt={board.title}
-                        referrerPolicy="no-referrer"
-                        onError={() => setImgErrors((prev) => ({ ...prev, [board.key]: true }))}
-                        className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-neutral-300">
-                        <span className="font-bold text-lg">{board.title}</span>
-                        <span className="text-xs text-neutral-400 mt-1">{board.subtitle}</span>
-                      </div>
-                    )}
-                    <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/70 text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Ampliar</span>
-                    </span>
-                  </div>
-                  <div className="mt-4 pt-1 flex items-start justify-between gap-3">
-                    <div className="space-y-0.5">
-                      <p className="text-sm font-semibold text-white leading-snug">{board.title}</p>
-                      <p className="text-xs text-neutral-400 leading-snug">{board.subtitle}</p>
-                    </div>
-                  </div>
-                </button>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Dark Carbon Continuation through the end of Proyectos (Palette, Typography, Real-world Photo) */}
-      <div className="bg-gradient-to-b from-[#171717] via-[#131313] to-[#0f0f0f] text-neutral-100 pt-6 pb-14 sm:pb-16 relative border-b border-white/10">
+      {/* Unified Dark Carbon Showcase through the end of Proyectos */}
+      <div className="bg-gradient-to-b from-[#121212] via-[#141414] to-[#0f0f0f] text-neutral-100 pt-4 pb-14 sm:pb-16 relative border-b border-white/10">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-40"
@@ -302,198 +271,95 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
           }}
         />
 
-        <div className="relative z-10 max-w-[1100px] mx-auto px-6 sm:px-10 space-y-10">
-          {/* Sistema Cromático */}
-          <div
-            className={`transition-opacity duration-300 ${
-              activeServiceFilter !== 'all' && activeServiceFilter !== 'identidad'
-                ? 'opacity-75 hover:opacity-100'
-                : 'opacity-100'
-            }`}
-          >
-            <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5 mb-5">
-              <h3 className="text-sm sm:text-base font-bold italic tracking-wide uppercase text-white">
-                Sistema Cromático
-              </h3>
-              <span className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#ff6633]">
-                Identidad & Contraste
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-              {PORTFOLIO_COPY.project.swatches.map((swatch) => {
-                const isCopied = copiedHex === swatch.hex;
-                const isHovered = hoveredSwatch === swatch.hex;
-                return (
-                  <button
-                    key={swatch.hex}
-                    type="button"
-                    onClick={() => copyHex(swatch)}
-                    onMouseEnter={() => setHoveredSwatch(swatch.hex)}
-                    onMouseLeave={() => setHoveredSwatch(null)}
-                    onFocus={() => setHoveredSwatch(swatch.hex)}
-                    onBlur={() => setHoveredSwatch(null)}
-                    aria-label={`Copiar color ${swatch.name} ${swatch.hex}`}
-                    className="group relative text-left rounded-2xl bg-[#1c1c1c] border border-white/12 overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.35)] hover:-translate-y-1 hover:border-[#ff6633]/50 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6633]"
-                  >
-                    <div
-                      className="h-20 w-full border-b border-white/10 relative flex items-end justify-end p-2.5"
-                      style={{ backgroundColor: swatch.hex }}
-                    >
-                      <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-mono px-2 py-1 rounded-md transition-opacity duration-150 ${
-                          swatch.hex === '#FFFFFF'
-                            ? 'bg-black/15 text-[#141414]'
-                            : 'bg-black/45 text-white'
-                        } ${isHovered || isCopied ? 'opacity-100' : 'opacity-0'}`}
-                      >
-                        {isCopied ? (
-                          <>
-                            <Check className="w-3 h-3" aria-hidden="true" />
-                            <span>¡Copiado!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" aria-hidden="true" />
-                            <span>Copiar HEX</span>
-                          </>
-                        )}
-                      </span>
-                    </div>
-
-                    <div className="p-4 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-white leading-snug">{swatch.name}</span>
-                        <span className="text-xs font-mono tabular-nums text-neutral-300">
-                          {swatch.hex}
-                        </span>
-                      </div>
-                      <p className="text-xs text-neutral-400 leading-relaxed">{swatch.role}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Muestra Tipográfica & Precios (Interactive Explorer) */}
-          <div className="space-y-4">
-            <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-2.5">
-              <h3 className="text-sm sm:text-base font-bold italic tracking-wide uppercase text-white">
-                Sistema Tipográfico & Precios
-              </h3>
-              <span className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#ff6633]">
-                Lectura de Carta
-              </span>
-            </div>
-
-            <div className="rounded-2xl bg-[#1c1c1c] border border-white/12 px-5 py-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-neutral-400 block">Categoría Brush</span>
-                <p
-                  style={{ fontFamily: 'var(--font-brush)' }}
-                  className="text-3xl sm:text-4xl font-bold text-[#ff6633] leading-none"
-                >
-                  {activeSample.category}
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-xs font-medium text-neutral-400 block">Platos & Precios</span>
-                <p className="text-lg sm:text-xl font-extrabold italic tracking-tight text-white tabular-nums leading-snug">
-                  {activeSample.item}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setSampleIndex((prev) => (prev + 1) % samplePairs.length)}
-                className="self-start sm:self-center px-4 py-2 rounded-lg bg-[#ff6633] text-[#121212] text-xs font-semibold hover:bg-[#ff7a4d] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6633]"
+        <div className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10 space-y-8 sm:space-y-10">
+          {/* Dark Torn Note Sub-header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/10">
+            <div className="torn-dark-note bg-[#1c1c1c] border border-white/[0.07] px-7 py-5 sm:px-8 sm:py-5 inline-block shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
+              <p
+                className="text-xs font-medium tracking-wide"
+                style={{ color: activeProject.accentHex }}
               >
-                Probar muestra
-              </button>
+                {activeProject.subKicker}
+              </p>
+              <h3
+                style={
+                  activeProject.id === 'capitan-crunch'
+                    ? { fontFamily: 'var(--font-cereal)' }
+                    : undefined
+                }
+                className={`text-2xl sm:text-[26px] tracking-tight text-white mt-0.5 leading-tight ${
+                  activeProject.id === 'capitan-crunch' ? 'font-normal tracking-wide' : 'font-bold'
+                }`}
+              >
+                {activeProject.subTitle}
+              </h3>
             </div>
+
+            {selectedServiceObj && (
+              <div className="flex items-center gap-3 text-xs text-[#ff8f66]">
+                <span>Enfoque: {selectedServiceObj.relatedFocus}</span>
+                <button
+                  type="button"
+                  onClick={() => onChangeServiceFilter('all')}
+                  className="text-neutral-300 hover:text-white underline underline-offset-2 shrink-0 cursor-pointer"
+                >
+                  Ver todo
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Aplicación en Entorno Real */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-5"
-          >
-            <div className="space-y-2 max-w-[780px]">
-              <p className="text-[23px] font-semibold text-[#ff6633] leading-snug">
-                {PORTFOLIO_COPY.project.mockupKicker}
-              </p>
-              <h3 className="text-2xl sm:text-[32px] font-bold italic tracking-tight text-white leading-tight">
-                {PORTFOLIO_COPY.project.mockupTitle}
-              </h3>
-              <p className="text-[23px] leading-[1.48] text-neutral-300">
-                {PORTFOLIO_COPY.project.mockupBody}
-              </p>
-            </div>
+          {/* Active Project Showcase Body */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeProject.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
+              transition={{ duration: transitionDuration, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {activeProject.id === 'urban-burguer' ? (
+                <UrbanBurguerShowcase
+                  project={activeProject}
+                  activeServiceFilter={activeServiceFilter}
+                  onOpenLightbox={setLightbox}
+                />
+              ) : (
+                <CapitanCrunchShowcase
+                  project={activeProject}
+                  activeServiceFilter={activeServiceFilter}
+                  onOpenLightbox={setLightbox}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Bottom Actions */}
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+            <button
+              type="button"
+              onClick={onGoContact}
+              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#ff6633] text-[#121212] text-sm font-semibold hover:bg-[#ff7a4d] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6633]"
+            >
+              <span>Contacto</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+              />
+            </button>
 
             <button
               type="button"
-              onClick={() =>
-                setLightbox({
-                  src: '/assets/carver/menu_printed_photo.webp',
-                  title: 'Urban Burguer & Grill — Pieza impresa en mesa',
-                  subtitle: 'Fotografía editorial de carta desplegada en entorno real',
-                })
-              }
-              className="group block w-full text-left rounded-3xl bg-[#1f1f1f] border border-white/12 p-4 sm:p-6 shadow-[0_22px_44px_rgba(0,0,0,0.45)] overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff6633]"
+              onClick={onScrollTop}
+              className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#222222] border border-white/15 text-white text-sm font-semibold hover:border-[#ff6633] hover:text-[#ff6633] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6633]"
             >
-              <div className="relative overflow-hidden rounded-2xl">
-                {!imgErrors.printed ? (
-                  <img
-                    src="/assets/carver/menu_printed_photo.webp"
-                    alt="Menú impreso de Urban Burguer & Grill sobre mesa de madera"
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgErrors((prev) => ({ ...prev, printed: true }))}
-                    className="w-full h-auto object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
-                  />
-                ) : (
-                  <div className="aspect-[16/10] bg-[#1a1a1a] flex items-center justify-center text-neutral-300">
-                    <span>Fotografía de menú impreso — Urban Burguer & Grill</span>
-                  </div>
-                )}
-                <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/75 text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Inspeccionar foto</span>
-                </span>
-              </div>
+              <span>Volver Arriba</span>
+              <ArrowUp
+                aria-hidden="true"
+                className="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5"
+              />
             </button>
-
-            {/* Bottom Actions */}
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={onGoContact}
-                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#ff6633] text-[#121212] text-sm font-semibold hover:bg-[#ff7a4d] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6633]"
-              >
-                <span>Contacto</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={onScrollTop}
-                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#222222] border border-white/15 text-white text-sm font-semibold hover:border-[#ff6633] hover:text-[#ff6633] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6633]"
-              >
-                <span>Volver Arriba</span>
-                <ArrowUp
-                  aria-hidden="true"
-                  className="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5"
-                />
-              </button>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -508,7 +374,7 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full bg-[#1a1a1a] border border-white/15 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4"
+            className="relative max-w-5xl w-full bg-[#1a1a1a] border border-white/15 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

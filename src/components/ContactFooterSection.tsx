@@ -67,20 +67,20 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
       <section
         id="contacto"
         ref={contactSectionRef}
-        className="relative paper-grain py-20 sm:py-28 overflow-hidden border-t border-black/10"
+        className="relative paper-grain py-16 sm:py-22 overflow-hidden border-t border-black/10"
       >
-        <div className="max-w-[1200px] mx-auto px-6 sm:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <div className="max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
             {/* Left Column: Headline & Direct Contact Details */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6 space-y-6"
+              className="lg:col-span-6 space-y-5 min-w-0"
             >
               <div className="-rotate-3 origin-left space-y-1">
-                <h2 className="text-4xl sm:text-5xl font-extrabold italic tracking-tight text-[#141414] leading-[1.06]">
+                <h2 className="text-4xl sm:text-5xl font-extrabold italic tracking-tight text-[#141414] leading-[1.08]">
                   {PORTFOLIO_COPY.contact.question}
                 </h2>
                 <div className="inline-block pt-1">
@@ -102,12 +102,12 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                 </div>
               </div>
 
-              <p className="text-[23px] leading-[1.48] text-[#272420] max-w-[560px]">
+              <p className="text-[19px] sm:text-[23px] leading-[1.52] text-[#272420] max-w-[560px]">
                 {PORTFOLIO_COPY.contact.body}
               </p>
 
               {/* Contact Items */}
-              <div className="space-y-4 pt-2 max-w-[480px]">
+              <div className="space-y-3.5 pt-2 max-w-[500px]">
                 {/* Email */}
                 <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/45 border border-black/10 hover:border-[#c92228]/40 transition-colors">
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -254,26 +254,26 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
 
       {/* Dark Editorial Footer */}
       <footer className="bg-[#121212] text-neutral-200 border-t border-white/10">
-        <div className="max-w-[1200px] mx-auto px-6 sm:px-10 pt-14 pb-10">
+        <div className="max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-10 pt-12 pb-8">
           {/* Top Brand + Availability */}
-          <div className="space-y-4 pb-10 border-b border-white/15">
+          <div className="space-y-3.5 pb-8 border-b border-white/15">
             <span className="block text-3xl sm:text-4xl font-extrabold tracking-[-0.04em] text-white uppercase">
               {PORTFOLIO_COPY.brand}
             </span>
-            <p className="inline-block text-xs sm:text-sm text-neutral-300 bg-[#1e1e1e] border border-white/10 px-4 py-2 rounded-lg">
+            <p className="inline-block text-xs sm:text-sm text-neutral-300 bg-[#1e1e1e] border border-white/10 px-4 py-2 rounded-lg leading-relaxed">
               {PORTFOLIO_COPY.availability}
             </p>
           </div>
 
           {/* 3 Columns */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 py-10 border-b border-white/15">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 py-8 sm:py-10 border-b border-white/15">
             {/* 01 · Navegación */}
-            <div className="space-y-3 md:border-r md:border-white/10 md:pr-6">
+            <div className="space-y-3 md:border-r md:border-white/10 md:pr-6 min-w-0">
               <h3
                 style={{ fontFamily: 'var(--font-brush)' }}
-                className="text-lg font-bold text-neutral-400 tracking-wide"
+                className="text-xl font-bold text-neutral-400 tracking-wide"
               >
-                01 · NAVEGACIÓN
+                01 · Navegación
               </h3>
               <ul className="space-y-2.5 text-base font-medium">
                 {(['home', 'servicios', 'proyectos', 'contacto'] as NavSectionId[]).map((id) => (
@@ -290,23 +290,23 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
               </ul>
             </div>
 
-            {/* 02 · Contacto Directo */}
-            <div className="space-y-4 md:border-r md:border-white/10 md:pr-6">
+            {/* 02 · Contacto directo */}
+            <div className="space-y-4 md:border-r md:border-white/10 md:pr-6 min-w-0">
               <h3
                 style={{ fontFamily: 'var(--font-brush)' }}
-                className="text-lg font-bold text-neutral-400 tracking-wide"
+                className="text-xl font-bold text-neutral-400 tracking-wide"
               >
-                02 · CONTACTO DIRECTO
+                02 · Contacto directo
               </h3>
 
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <p
                   style={{ fontFamily: 'var(--font-brush)' }}
                   className="text-base text-neutral-300"
                 >
                   Correo electrónico
                 </p>
-                <div className="flex items-center justify-between gap-2 bg-[#1c1c1c] border border-white/10 rounded-xl p-1.5 pl-3">
+                <div className="flex items-center justify-between gap-2 bg-[#1c1c1c] border border-white/10 rounded-xl p-1.5 pl-3 min-w-0">
                   <span className="text-xs sm:text-sm text-neutral-100 truncate">
                     {PORTFOLIO_COPY.email}
                   </span>
@@ -363,10 +363,10 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
             </div>
 
             {/* 03 · Especialidades */}
-            <div className="space-y-3">
+            <div className="space-y-3 min-w-0">
               <h3
                 style={{ fontFamily: 'var(--font-brush)' }}
-                className="text-lg font-bold text-neutral-400 tracking-wide"
+                className="text-xl font-bold text-neutral-400 tracking-wide"
               >
                 03 · Especialidades
               </h3>

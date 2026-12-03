@@ -105,37 +105,20 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Trigger */}
-        <div className="flex items-center gap-3 shrink-0">
-          <a
-            href="#contacto"
-            onClick={(e) => {
-              e.preventDefault();
-              handleLinkClick('contacto');
-            }}
-            className={`hidden md:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wide rounded-lg whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c92228] ${
-              isDarkSection && scrolled
-                ? 'bg-[#ff6633] text-[#121212] hover:bg-[#ff7a4d]'
-                : 'bg-[#141414] text-white hover:bg-[#c92228]'
-            }`}
-          >
-            Hablemos
-          </a>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-            className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c92228] ${
-              isDarkSection && scrolled
-                ? 'text-white hover:bg-white/10'
-                : 'text-[#141414] hover:bg-black/5'
-            }`}
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
+        {/* Mobile Trigger */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+          className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c92228] ${
+            isDarkSection && scrolled
+              ? 'text-white hover:bg-white/10'
+              : 'text-[#141414] hover:bg-black/5'
+          }`}
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
       </div>
 
       {/* Mobile Drawer */}

@@ -9,10 +9,11 @@ import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ProjectSection } from './components/ProjectSection';
 import { ContactFooterSection } from './components/ContactFooterSection';
-import { ServiceId } from './data/portfolioData';
+import { PORTFOLIO_COPY, ProjectId, ServiceId } from './data/portfolioData';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
+  const [activeProjectId, setActiveProjectId] = useState<ProjectId>('urban-burguer');
   const [activeServiceFilter, setActiveServiceFilter] = useState<ServiceId | 'all'>('all');
 
   const scrollToSection = useCallback((id: NavSectionId) => {
@@ -30,6 +31,10 @@ export default function App() {
   const handleSelectService = useCallback(
     (serviceId: ServiceId) => {
       setActiveServiceFilter(serviceId);
+      const serviceItem = PORTFOLIO_COPY.services.items.find((item) => item.id === serviceId);
+      if (serviceItem) {
+        setActiveProjectId(serviceItem.defaultProjectId);
+      }
       scrollToSection('proyectos');
     },
     [scrollToSection]
@@ -81,6 +86,8 @@ export default function App() {
         />
 
         <ProjectSection
+          activeProjectId={activeProjectId}
+          onSelectProject={setActiveProjectId}
           activeServiceFilter={activeServiceFilter}
           onChangeServiceFilter={setActiveServiceFilter}
           onGoContact={() => scrollToSection('contacto')}
